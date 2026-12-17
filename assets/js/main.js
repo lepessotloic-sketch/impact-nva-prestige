@@ -20,9 +20,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ---------- En-tête condensé au défilement ---------- */
   const header = document.querySelector('.site-header');
-  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 12);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
+  if (header) {
+    const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+  }
 
   /* ---------- Menu mobile ---------- */
   const navToggle = document.getElementById('nav-toggle');

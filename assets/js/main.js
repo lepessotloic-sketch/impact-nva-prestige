@@ -144,6 +144,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = form.querySelector('button[type="submit"]');
     const webhookUrl = form.dataset.webhook;
 
+    /* ---------- Piege temporel ----------
+       L'heure a laquelle le formulaire s'est affiche. Un robot remplit et
+       envoie en moins d'une seconde ; un vrai visiteur met plusieurs secondes
+       rien qu'a lire les libelles. En dessous du seuil on affiche le succes
+       habituel et on n'envoie RIEN, exactement comme pour le champ piege :
+       le robot ne sait pas qu'il a ete vu, donc il ne reessaie pas autrement.
+       Ce formulaire est sur deux pages (index.html et contact.html) : les
+       deux portent le meme id << contact-form >>, donc les deux sont
+       couvertes par ce seul bloc. */
+    const SEUIL_MS = 3000;
+    const affiche = Date.now();
+
 
     /* ---------- Jeton anti-robot Turnstile ----------
        Demande au moment de l'envoi, et pas avant. Un jeton ne vaut que 300
@@ -188,12 +200,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const data = Object.fromEntries(new FormData(form).entries());
 
-      /* Piège anti-robots : champ caché rempli → on simule un succès sans rien envoyer */
-      if (data.site_web) {
+      /* Les deux pieges, traites exactement pareil : champ cache rempli, ou
+         envoi plus rapide qu'un humain -> on simule le succes habituel et on
+         n'envoie rien. */
+      if (data.site_web || (Date.now() - affiche) < SEUIL_MS) {
         window.location.href = 'merci.html';
         return;
       }
       delete data.site_web;
+      /* Combien de temps le formulaire est reste ouvert, pour que n8n puisse
+         recaler aussi les envois trop rapides qui ne passent pas par ici. */
+      data.delai_ms = Date.now() - affiche;
 
       button.disabled = true;
       status.textContent = 'Envoi en cours…';
